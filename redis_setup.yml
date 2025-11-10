@@ -1,0 +1,37 @@
+---
+- name: Local Redis setup lab
+  hosts: local
+  become: yes
+  tasks:
+    - name: Ensure Redis is installed
+      apt:
+        name: redis-server
+        state: present
+        update_cache: yes
+
+    - name: Enable and start Redis
+      service:
+        name: redis-server
+        state: started
+        enabled: yes
+
+    - name: Try unauthenticated PING
+      command: redis-cli PING
+      register: ping_result
+      changed_when: false
+      failed_when: false
+
+    - name: Retry PING with password if NOAUTH
+      command: redis-cli PING
+      environment:
+        REDISCLI_AUTH: "{{ ansible_redis_password }}" # avoids putting the pass on the CLI
+      register: ping_result_auth
+      when: ping_result.stdout is search('NOAUTH')
+      changed_when: false
+      no_log: true # don't leak env in verbose logs
+
+    - name: Show Redis PING result
+      debug:
+        msg: >-
+          Redis reply:
+          {{ (ping_result_auth.stdout | default(ping_result.stdout)) | trim }}

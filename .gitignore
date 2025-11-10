@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+
+#local env files and secrets
+.env
+*.pem
+*.key
+*.crt
+local.yml
+
+# Node
+node_modules/
+npm_debug.log 
+yarn-error.log
+
+#Virtualenv / Pipenv
+.venv/
+env/ 
+venv/
+Pipfile.lock
+
+# Logs
+*.log
+
+#OS/editor
+.DS_Store
+*.swp
+*.swo
+
+#zip files
+*.zip
+*.tar.gz
